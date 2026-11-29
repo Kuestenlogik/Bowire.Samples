@@ -14,23 +14,23 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var fleet = builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Fleet>("fleet");
-var inventory = builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Inventory>("inventory");
-var gate = builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Gate>("gate");
+var fleet = builder.AddDotnetProject("fleet", "../Kuestenlogik.Bowire.Samples.Fleet");
+var inventory = builder.AddDotnetProject("inventory", "../Kuestenlogik.Bowire.Samples.Inventory");
+var gate = builder.AddDotnetProject("gate", "../Kuestenlogik.Bowire.Samples.Gate");
 
-var portCalls = builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_PortCalls>("portcalls")
+var portCalls = builder.AddDotnetProject("portcalls", "../Kuestenlogik.Bowire.Samples.PortCalls")
     .WaitFor(fleet).WaitFor(inventory).WaitFor(gate);
 
-var tracking = builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Tracking>("tracking");
-builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Operations>("operations")
+var tracking = builder.AddDotnetProject("tracking", "../Kuestenlogik.Bowire.Samples.Tracking");
+builder.AddDotnetProject("operations", "../Kuestenlogik.Bowire.Samples.Operations")
     .WaitFor(tracking);
-builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Arrivals>("arrivals");
+builder.AddDotnetProject("arrivals", "../Kuestenlogik.Bowire.Samples.Arrivals");
 
-builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Telemetry>("telemetry");
-builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Assistant>("assistant")
+builder.AddDotnetProject("telemetry", "../Kuestenlogik.Bowire.Samples.Telemetry");
+builder.AddDotnetProject("assistant", "../Kuestenlogik.Bowire.Samples.Assistant")
     .WaitFor(portCalls).WaitFor(gate);
 
-builder.AddProject<Projects.Kuestenlogik_Bowire_Samples_Gateway>("gateway")
+builder.AddDotnetProject("gateway", "../Kuestenlogik.Bowire.Samples.Gateway")
     .WaitFor(portCalls);
 
 builder.Build().Run();

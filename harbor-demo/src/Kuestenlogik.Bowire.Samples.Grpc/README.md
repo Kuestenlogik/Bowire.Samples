@@ -11,8 +11,14 @@ minimal drop-in for an existing gRPC service.
   - `WatchCrane` — **Server streaming** (1 request &rarr; N replies)
   - `UploadManifest` — **Client streaming** (N requests &rarr; 1 reply)
   - `HarborRadio` — **Bidirectional streaming** (interleaved streams)
-- **Server Reflection** — registered automatically by `AddBowire()`. That
-  is how Bowire enumerates services + methods without a config file.
+- **Discovery without a config file** — the embedded workbench reads the
+  compiled descriptors of the gRPC services the host maps, in-process. It
+  needs no reflection endpoint.
+- **Server Reflection, opted in** — `MapBowire()` maps no reflection
+  endpoint by default. This sample is also meant to be a target for a
+  standalone `bowire`, `grpcurl` or another workbench, so it switches the
+  endpoints on with
+  `AddBowireGrpc(grpc => grpc.MapReflectionService = true)`.
 - **Custom metadata** — `SchedulePortCall` requires an
   `x-dispatcher-id` header and echoes it back as
   `x-echoed-dispatcher`. The request fails with
@@ -46,8 +52,20 @@ app.MapGrpcService<MyService>();
 app.MapBowire();                       // <-- mounts /bowire
 ```
 
-That's it. Reflection, discovery, and the request form are handled by
-`Kuestenlogik.Bowire.Protocol.Grpc`.
+That's it. Discovery and the request form are handled by
+`Kuestenlogik.Bowire.Protocol.Grpc`, which reads the descriptors of the
+mapped services in-process. No reflection endpoint is mapped.
+
+Add one line when other processes should discover the host by URL
+(a standalone `bowire --url`, `grpcurl`, a gateway workbench):
+
+```csharp
+builder.Services.AddBowireGrpc(grpc => grpc.MapReflectionService = true);
+```
+
+That publishes the whole contract to every client that can reach the port,
+so it is the host's decision. Use either this option or your own
+`app.MapGrpcReflectionService()`, not both.
 
 ## Verify gRPC-Web actually works (not just configured)
 
@@ -78,7 +96,8 @@ The six methods are every RPC declared in `harbor.proto`:
 filtered out of the discovery listing.) An **identical method count
 across both transports** is the proof — if gRPC-Web were
 misconfigured the HTTP/1.1 path would either 415 the reflection
-probe or return zero methods.
+probe or return zero methods. Both invocations rely on the reflection
+endpoints this sample opts in to; without that line they list nothing.
 
 Browser callers (which need CORS preflight) would additionally require
 `app.UseCors(...)` **before** `app.UseGrpcWeb(...)`. Bowire's own

@@ -27,8 +27,15 @@ builder.Services.AddOpenApi();
 
 // ---- Bowire ----
 // AddBowire auto-registers prerequisites for every installed plugin
-// (AddGrpcReflection for Grpc, metadata scanners for SignalR / REST,
-// etc.). Every plugin listed in the csproj wires itself in.
+// (metadata scanners for SignalR / REST, etc.). Every plugin listed in the
+// csproj wires itself in.
+//
+// The gRPC plugin reads the compiled descriptors of the services mapped
+// below, in-process. This host is only looked at through its own workbench,
+// so it maps no gRPC reflection endpoint. A host that other processes
+// discover by URL opts in with
+// AddBowireGrpc(grpc => grpc.MapReflectionService = true) — see the Grpc
+// sample.
 builder.Services.AddBowire();
 
 var app = builder.Build();

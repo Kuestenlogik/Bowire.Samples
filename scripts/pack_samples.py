@@ -36,8 +36,8 @@ Node.js is its prerequisite instead of the .NET runtime.
 Names carry no version, so releases/latest/download/<name> stays a stable
 link; the release tag and the README say which version it is.
 
---smoke starts every packed sample with its own run.sh and waits for its
-first port to answer: what a user downloads must start, not just build.
+--smoke starts every packed sample with its own run.cmd (Windows) or run.sh
+and waits for its first port to answer: what a user downloads must start, not just build.
 """
 
 from __future__ import annotations
@@ -142,7 +142,8 @@ set -e
 cd "$(dirname "$0")"
 if [ ! -f cert/localhost.pem ] && command -v openssl >/dev/null 2>&1; then
   mkdir -p cert
-  openssl req -x509 -newkey rsa:2048 -nodes -days 825 -subj "/CN=localhost" \\
+  # MSYS2_ARG_CONV_EXCL: Git Bash on Windows would turn "/CN=localhost" into a path.
+  MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:2048 -nodes -days 825 -subj "/CN=localhost" \\
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \\
     -keyout cert/localhost.key -out cert/localhost.pem >/dev/null 2>&1
 fi
@@ -322,8 +323,47 @@ def pack(version: str, out: Path, only: set[str] | None) -> list[tuple[Path, lis
     return packed
 
 
+# %d is the run script's process id (-Command passes no $args).
+WINDOWS_STOP_TREE = """
+$root = %d
+function Get-Tree($id) { $id; Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Get-Tree $_.ProcessId } }
+$tree = @(Get-Tree $root)
+Stop-Process -Id $tree -Force -ErrorAction SilentlyContinue
+Wait-Process -Id $tree -ErrorAction SilentlyContinue
+"""
+
+
+def start(scratch: Path, log) -> subprocess.Popen:
+    """Start the archive the way its users do: run.cmd on Windows, run.sh elsewhere."""
+    if os.name == "nt":
+        run = next(scratch.glob("*/run.cmd"))
+        return subprocess.Popen(["cmd", "/c", str(run)], stdout=log, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    run = next(scratch.glob("*/run.sh"))
+    run.chmod(0o755)
+    return subprocess.Popen(["sh", str(run)], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
+def stop(proc: subprocess.Popen) -> None:
+    """Stop the run script and the server it started."""
+    if os.name == "nt":
+        # The server is a grandchild (cmd -> dotnet, or cmd -> npm -> node).
+        # Stop the whole tree and wait until every process in it has exited:
+        # until then it holds the scratch directory open.
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_STOP_TREE % proc.pid],
+                       capture_output=True, check=False)
+        proc.wait()
+        return
+    os.killpg(proc.pid, signal.SIGTERM)
+    try:
+        proc.wait(10)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+
+
 def smoke(packed: list[tuple[Path, list[str], bool, bool]], timeout: float) -> list[str]:
-    """Start each archive with its own run.sh; its first URL has to answer."""
+    """Start each archive with its own run script; its first URL has to answer."""
     failed = []
     insecure = ssl.create_default_context()
     insecure.check_hostname = False
@@ -334,10 +374,8 @@ def smoke(packed: list[tuple[Path, list[str], bool, bool]], timeout: float) -> l
         with tempfile.TemporaryDirectory() as scratch:
             with zipfile.ZipFile(archive) as z:
                 z.extractall(scratch)
-            run = next(Path(scratch).glob("*/run.sh"))
-            run.chmod(0o755)
             log = open(Path(scratch) / "run.log", "w+")
-            proc = subprocess.Popen(["sh", str(run)], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            proc = start(Path(scratch), log)
             ok, deadline = False, time.time() + timeout
             while time.time() < deadline and proc.poll() is None:
                 if not sample_urls:
@@ -362,11 +400,7 @@ def smoke(packed: list[tuple[Path, list[str], bool, bool]], timeout: float) -> l
                         break
                 time.sleep(1)
             if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                try:
-                    proc.wait(10)
-                except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGKILL)
+                stop(proc)
             what = "workbench at /bowire" if workbench else "listening"
             print(f"smoke {archive.name}: {'ok' if ok else 'FAILED'} ({what})", flush=True)
             if not ok:
@@ -382,7 +416,7 @@ def main() -> int:
     parser.add_argument("--version", required=True, help="release tag, e.g. v0.1.16 (or 'pr' for a CI dry run)")
     parser.add_argument("--out", default=str(ROOT / "artifacts" / "samples"))
     parser.add_argument("--only", nargs="*", help="pack only these samples (by name)")
-    parser.add_argument("--smoke", action="store_true", help="start every archive with run.sh and wait for it to answer")
+    parser.add_argument("--smoke", action="store_true", help="start every archive with run.cmd (Windows) or run.sh and wait for it to answer")
     parser.add_argument("--smoke-timeout", type=float, default=60)
     args = parser.parse_args()
 

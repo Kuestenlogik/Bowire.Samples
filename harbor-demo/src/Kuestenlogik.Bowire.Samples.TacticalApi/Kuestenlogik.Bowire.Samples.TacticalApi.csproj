@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <Description>Sample TacticalAPI server hosting a small seeded `Situation` graph — three MIL-2525C symbols around the German North Sea coast — so the Bowire workbench can demo typed discovery + invoke against Rheinmetall's TacticalAPI without needing a real C4I backend. Server-side counterpart to Kuestenlogik.Bowire.Protocol.TacticalApi.</Description>
+    <Description>Sample TacticalAPI server hosting a small seeded `Situation` graph — three MIL-2525C symbols around the German North Sea coast — so the Bowire workbench can demo typed discovery + invoke against TacticalAPI without needing a real C4I backend. Server-side counterpart to Kuestenlogik.Bowire.Protocol.TacticalApi.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -9,7 +9,7 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
     <!-- gRPC-Web middleware so the same Situation service is reachable
          over both native HTTP/2 (bowire tacticalapi@host:5120) and
-         gRPC-Web over HTTP/1.1, mirroring Rheinmetall TacNet's
+         gRPC-Web over HTTP/1.1, mirroring the reference server's
          dual-port (4267 / 4268) pattern documented upstream. -->
     <PackageReference Include="Grpc.AspNetCore.Web" Version="2.85.0" />
     <PackageReference Include="Grpc.Tools" Version="2.85.0">

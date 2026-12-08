@@ -10,8 +10,8 @@ namespace Kuestenlogik.Bowire.Samples.TacticalApi.Services;
 /// Builds the in-memory situation seed served by <see cref="SituationServiceImpl"/>:
 /// three MIL-2525C symbols spread along the German North Sea coast. The shapes
 /// (Identity → CreationMetaData → DataProperty wrappers → SymbolLocation/Point/GeoPoint)
-/// follow exactly the pattern Rheinmetall's testclient program uses, so the JSON
-/// the Bowire workbench renders matches what a real TacNet response would look
+/// follow exactly the pattern the upstream test client uses, so the JSON
+/// the Bowire workbench renders matches what a real TacticalAPI server response would look
 /// like on the wire — just with seeded values instead of a live C4I store.
 /// </summary>
 internal static class SeededSituation

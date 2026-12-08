@@ -4,7 +4,7 @@
 using Kuestenlogik.Bowire;
 using Kuestenlogik.Bowire.Samples.TacticalApi.Services;
 
-// Isolated TacticalAPI sample. Hosts Rheinmetall's `Situation` service over
+// Isolated TacticalAPI sample. Hosts the TacticalAPI `Situation` service over
 // both native HTTP/2 gRPC and gRPC-Web (HTTP/1.1) so the Bowire workbench
 // can demo the typed-discovery + invoke story against TacticalAPI without a
 // real C4I backend. Seeded with three MIL-2525C symbols along the German
@@ -35,7 +35,7 @@ var app = builder.Build();
 
 // gRPC-Web wrapping enabled on every mapped service: the same Situation
 // service is reachable via tacticalapi@http://localhost:5120 (HTTP/2) and
-// via grpcweb@http://localhost:5120 (HTTP/1.1) — mirrors Rheinmetall TacNet's
+// via grpcweb@http://localhost:5120 (HTTP/1.1) — mirrors the reference server's
 // dual-port (4267 / 4268) convention documented upstream.
 app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
 

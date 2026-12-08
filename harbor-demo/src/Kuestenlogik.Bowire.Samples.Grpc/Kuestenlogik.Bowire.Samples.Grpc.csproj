@@ -7,7 +7,7 @@
     <!-- gRPC-Web middleware: the same HarborService is reachable over
          both native HTTP/2 (bowire grpc@host:5110) and gRPC-Web over
          HTTP/1.1 (bowire grpcweb@host:5110). Demos the dual-transport
-         pattern Rheinmetall TacticalAPI uses. Requires Bowire 1.2.0+
+         pattern TacticalAPI uses. Requires Bowire 1.2.0+
          on the client side to consume the web path. -->
     <PackageReference Include="Grpc.AspNetCore.Web" Version="2.85.0" />
     <ProjectReference Include="..\Kuestenlogik.Bowire.Samples.Shared\Kuestenlogik.Bowire.Samples.Shared.csproj" />

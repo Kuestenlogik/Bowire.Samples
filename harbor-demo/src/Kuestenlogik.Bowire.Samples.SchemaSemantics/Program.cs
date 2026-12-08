@@ -20,7 +20,7 @@ var app = builder.Build();
 // Dual transport so a Bowire client can connect via either
 // `grpc@https://localhost:5111` (native HTTP/2) or
 // `grpcweb@https://localhost:5111` (HTTP/1.1) — the same toggle that
-// Rheinmetall's TacticalAPI exposes on ports 4267 / 4268.
+// TacticalAPI exposes on ports 4267 / 4268.
 app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
 
 app.MapGrpcService<ShipsService>();

@@ -10,7 +10,7 @@ using Rheinmetall.TacticalApi.V0;
 namespace Kuestenlogik.Bowire.Samples.TacticalApi.Services;
 
 /// <summary>
-/// In-memory backend for Rheinmetall's <c>Situation</c> service. Seeds three
+/// In-memory backend for the TacticalAPI <c>Situation</c> service. Seeds three
 /// MIL-2525C symbols along the German North Sea coast so the Bowire workbench
 /// has something visually meaningful on <c>GetSituationObjects</c>, then keeps
 /// the world alive: a background mover nudges each object's position every

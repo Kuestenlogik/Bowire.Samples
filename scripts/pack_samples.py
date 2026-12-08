@@ -70,7 +70,9 @@ def projects() -> list[Path]:
 
 def is_sample(csproj: Path) -> bool:
     text = csproj.read_text(encoding="utf-8")
-    if "Aspire.AppHost.Sdk" in text:
+    # The AppHost: the Aspire AppHost SDK up to Aspire 16, a plain project
+    # with the Aspire.Hosting.AppHost package from Aspire 17 on (#177).
+    if "Aspire.AppHost.Sdk" in text or 'PackageReference Include="Aspire.Hosting.AppHost"' in text:
         return False
     return 'Sdk="Microsoft.NET.Sdk.Web"' in text or "<OutputType>Exe</OutputType>" in text
 

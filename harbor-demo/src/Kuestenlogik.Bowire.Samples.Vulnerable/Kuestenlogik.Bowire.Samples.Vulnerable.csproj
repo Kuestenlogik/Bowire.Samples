@@ -16,7 +16,7 @@
     <!-- HotChocolate version matches Kuestenlogik.Bowire.Samples.GraphQL
          to avoid drift across the samples solution. -->
     <PackageReference Include="Grpc.Tools" Version="2.86.0" />
-    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.3" />
 
     <!-- gRPC + Server Reflection versions match
          Kuestenlogik.Bowire.Samples.Grpc to keep the samples

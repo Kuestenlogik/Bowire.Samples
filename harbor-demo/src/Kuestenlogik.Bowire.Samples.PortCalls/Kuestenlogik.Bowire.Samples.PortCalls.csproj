@@ -5,7 +5,7 @@
     <!-- gRPC *client* to Fleet (the BFF fan-out talks gRPC + OData + REST). -->
     <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
     <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="All" />
-    <PackageReference Include="Google.Protobuf" Version="3.37.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.37.1" />
     <ProjectReference Include="..\Kuestenlogik.Bowire.Samples.Shared\Kuestenlogik.Bowire.Samples.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>

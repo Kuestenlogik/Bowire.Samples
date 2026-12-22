@@ -1,0 +1,39 @@
+# Bowire as a sidecar next to a service (Bowire #44).
+#
+# The Gate service (REST / OpenAPI) runs on :5152. The bowire container
+# joins Gate's network namespace, so it reaches the service at
+# localhost:5152 exactly as Gate sees itself, with no service discovery.
+# A service that shares another's network cannot publish ports of its
+# own, so the workbench port 5080 is published on `gate`.
+#
+# Build the Gate image first (see README.md):
+#   dotnet publish harbor-demo/src/Kuestenlogik.Bowire.Samples.Gate -c Release \
+#     -t:PublishContainer -p:ContainerRepository=bowire-samples-gate -p:ContainerImageTag=local
+#
+# Then: docker compose -f sidecar/compose.yaml up
+# Workbench: http://localhost:5080
+
+services:
+  gate:
+    image: bowire-samples-gate:local
+    environment:
+      # appsettings.json binds Kestrel to localhost:5152, which is fine for
+      # the sidecar but unreachable from the host; listen on every address.
+      Kestrel__Endpoints__Http__Url: "http://+:5152"
+    ports:
+      - "5152:5152"   # the Gate service itself
+      - "5080:5080"   # the workbench: bowire shares this service's network
+
+  bowire:
+    image: kuestenlogik/bowire:${BOWIRE_VERSION:-latest}
+    network_mode: "service:gate"
+    depends_on:
+      - gate
+    command: ["--url", "http://localhost:5152"]
+    volumes:
+      # The image runs as the non-root user `app` (uid 1654); a named
+      # volume on its home keeps workspaces and plugins across restarts.
+      - bowire-home:/home/app
+
+volumes:
+  bowire-home:

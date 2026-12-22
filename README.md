@@ -126,6 +126,12 @@ node harbor-demo/src/Kuestenlogik.Bowire.Samples.SocketIo/server.js  # Node, :30
 dotnet run --project src/Kuestenlogik.Bowire.Samples.Mcp          # https://localhost:5119 — no workbench: bowire --url https://localhost:5119/
 ```
 
+## Bowire as a sidecar
+
+[`sidecar/`](sidecar/) runs the Gate service with the published Bowire container
+image next to it in one network namespace, as a Docker Compose file. See
+[`sidecar/README.md`](sidecar/README.md).
+
 ## Packages
 
 Samples reference `Kuestenlogik.Bowire` + `Kuestenlogik.Bowire.Protocol.*` as **NuGet packages**, not `ProjectReference`. Each project pins the released version, and `nuget.config` restores everything from nuget.org. A fresh clone builds without packing anything.

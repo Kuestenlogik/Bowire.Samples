@@ -50,3 +50,40 @@ jobs:
 
       - name: Pack and start every sample download
         run: python3 scripts/pack_samples.py --version pr --smoke
+
+  # The sidecar sample (Bowire #44): the Gate image built with the SDK's
+  # container support, the published Bowire image beside it in Gate's
+  # network namespace, and the workbench listing Gate's operations.
+  sidecar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the Gate image
+        run: >
+          dotnet publish harbor-demo/src/Kuestenlogik.Bowire.Samples.Gate -c Release
+          -t:PublishContainer -p:ContainerRepository=bowire-samples-gate -p:ContainerImageTag=local
+
+      - name: Start Gate with the Bowire sidecar
+        run: docker compose -f sidecar/compose.yaml up -d
+
+      - name: The workbench lists Gate's operations
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs "http://127.0.0.1:5080/api/services?serverUrl=http://localhost:5152" | grep -q '"GET /containers"'; then
+              curl -fs -o /dev/null http://127.0.0.1:5152/containers
+              echo "Bowire discovered Gate through the shared network namespace."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f sidecar/compose.yaml logs
+          exit 1
+
+      - name: Stop
+        if: always()
+        run: docker compose -f sidecar/compose.yaml down -v
